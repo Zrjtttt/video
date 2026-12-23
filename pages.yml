@@ -1,4 +1,4 @@
-name: Deploy Vikado editor to GitHub Pages
+name: Deploy VIDEO FLOW to GitHub Pages
 
 on:
   push:
@@ -30,10 +30,6 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: "11"
-
-      - name: Download Vikado source
-        run: |
-          git clone --depth 1 --branch main https://github.com/koneb71/vikado.git vendor/vikado
 
       - name: Configure Vite for GitHub Pages
         working-directory: vendor/vikado/web
