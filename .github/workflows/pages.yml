@@ -3,6 +3,8 @@ name: Deploy VIDEO FLOW to GitHub Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -41,20 +43,6 @@ jobs:
             BASE_PATH="/${GITHUB_REPOSITORY##*/}/"
           fi
           echo "VITE_BASE_PATH=${BASE_PATH}" >> "$GITHUB_ENV"
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const file = 'vite.config.ts';
-          let source = fs.readFileSync(file, 'utf8');
-          const marker = 'export default defineConfig({';
-          if (!source.includes(marker)) {
-            throw new Error('Could not find Vite config entry point');
-          }
-          source = source.replace(
-            marker,
-            `${marker}\n  base: process.env.VITE_BASE_PATH || '/',`
-          );
-          fs.writeFileSync(file, source);
-          NODE
 
       - name: Install frontend dependencies
         working-directory: vendor/vikado/web
@@ -85,6 +73,7 @@ jobs:
           path: vendor/vikado/web/dist
 
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
